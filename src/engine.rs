@@ -127,7 +127,7 @@ impl Game {
                 self.tick_counted = 0;
             }
 
-            println!("Iteration n°{}/{}", i, repeat);
+            println!("Iteration n°{}/{}", i+1, repeat);
             println!("{:.2} tps", self.tps);
             
             if print_output {

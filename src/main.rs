@@ -48,6 +48,10 @@ struct Args {
     /// Engine to use
     #[arg(long, default_value_t = Engine::Rust)]
     engine: Engine,
+
+    /// Start using a noisy grid
+    #[arg(short, long, default_value_t = false)]
+    noise: bool,
 }
 
 mod engine;
@@ -59,7 +63,12 @@ fn main() {
     
     match args.engine {
         Engine::Rust   => {
-            let mut game = Game::new_from_noise(args.size, args.seed);
+            let mut game: Game;
+            if args.noise {
+                game = Game::new_from_noise(args.size, args.seed);
+            } else {
+                game = Game::new(args.size);
+            }
             game.step(args.iterations, args.print);
         },
         Engine::Python => {
