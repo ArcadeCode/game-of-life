@@ -1,7 +1,7 @@
 # Conway's Game Of Life personal implementations
 ![Python](https://img.shields.io/badge/Python-3.x-blue)
 ![Rust](https://img.shields.io/badge/Rust-2024-orange?logo=rust)
-![License](https://img.shields.io/badge/license-GPL3-green)
+![License](https://img.shields.io/badge/license-MIT-green)
 ![Version](https://img.shields.io/badge/version-v2.0-green)
 
 > A personal implementation of [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life).
@@ -57,7 +57,7 @@ Use example:
 *This is the GUI version of the simulation using Pygame.*
 
 ## Licence
-Under the [GPL3 licence](./licence.md).
+Under the [MIT licence](./licence.md).
 
 ## Changelog:
 - **v2.0**
