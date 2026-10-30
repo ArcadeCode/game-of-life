@@ -1,15 +1,14 @@
-use std::{fmt};
+use std::fmt;
 
 use clap::{Parser, ValueEnum};
 
 const TPS_HISTORIC: usize = 3;
 const TPS_REFRESH_RATE: u128 = 10;
 
-#[derive(Parser, Debug)]
-#[derive(Clone, ValueEnum)]
+#[derive(Parser, Debug, Clone, ValueEnum)]
 enum Engine {
     Rust,
-    Python
+    Python,
 }
 
 impl fmt::Display for Engine {
@@ -23,7 +22,11 @@ impl fmt::Display for Engine {
 
 /// Conway's Game of life implementation.
 #[derive(Parser, Debug)]
-#[command(version, about, long_about = "Conway's Game of life implementation with GUI backend by Rust or Python of choice.")]
+#[command(
+    version,
+    about,
+    long_about = "Conway's Game of life implementation with GUI backend by Rust or Python of choice."
+)]
 struct Args {
     /// Size of the squared grid
     #[arg(short, long, default_value_t = 10)]
@@ -55,33 +58,59 @@ struct Args {
 }
 
 mod engine;
+mod gui;
 
 use engine::Game;
+use gui::GameApp;
 
 fn main() {
     let args = Args::parse();
-    
+
     match args.engine {
-        Engine::Rust   => {
+        Engine::Rust => {
             let mut game: Game;
+
             if args.noise {
                 game = Game::new_from_noise(args.size, args.seed);
             } else {
                 game = Game::new(args.size);
             }
-            game.step(args.iterations, args.print);
-        },
+
+            if args.no_gui {
+                game.step(args.iterations, args.print);
+            } else {
+                let native_options = eframe::NativeOptions::default();
+                let _ = eframe::run_native(
+                    "Conway GoL",
+                    native_options,
+                    Box::new(|cc| Ok(Box::new(GameApp::new(cc, Some(game))))),
+                );
+            }
+        }
+
         Engine::Python => {
-        let python = if cfg!(target_os = "windows") { "python" } else { "python3" };
-        
-        std::process::Command::new(python)
-            .arg("./src/python/main.py")
-            .arg("--size").arg(args.size.to_string())
-            .arg("--iterations").arg(args.iterations.to_string())
-            .arg("--seed").arg(args.seed.to_string())
-            .arg("--activateGui").arg((!args.no_gui).to_string()) // ← inversé
-            .status()
-            .expect("Impossible de lancer Python");
-        },
+            /*
+            When the old Python is selected we just dump args to the python
+            program.
+             */
+            let python = if cfg!(target_os = "windows") {
+                "python"
+            } else {
+                "python3"
+            };
+
+            std::process::Command::new(python)
+                .arg("./src/python/main.py")
+                .arg("--size")
+                .arg(args.size.to_string())
+                .arg("--iterations")
+                .arg(args.iterations.to_string())
+                .arg("--seed")
+                .arg(args.seed.to_string())
+                .arg("--activateGui")
+                .arg((!args.no_gui).to_string()) // ← inversé
+                .status()
+                .expect("Impossible de lancer Python");
+        }
     }
 }

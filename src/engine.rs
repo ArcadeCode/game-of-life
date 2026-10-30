@@ -1,7 +1,7 @@
-use std::{time::Instant};
 use crate::{TPS_HISTORIC, TPS_REFRESH_RATE};
 use rand::prelude::*;
 use rand::rngs::StdRng;
+use std::time::Instant;
 
 struct Grid {
     cells: Vec<bool>,
@@ -39,14 +39,14 @@ impl Grid {
 
     fn count_neighbor(&self, x: usize, y: usize) -> u8 {
         let (x, y) = (x as i32, y as i32);
-        self.get(x-1, y+1) as u8
-        + self.get(x,   y+1) as u8
-        + self.get(x+1, y+1) as u8
-        + self.get(x-1, y)   as u8
-        + self.get(x+1, y)   as u8
-        + self.get(x-1, y-1) as u8
-        + self.get(x,   y-1) as u8
-        + self.get(x+1, y-1) as u8
+        self.get(x - 1, y + 1) as u8
+            + self.get(x, y + 1) as u8
+            + self.get(x + 1, y + 1) as u8
+            + self.get(x - 1, y) as u8
+            + self.get(x + 1, y) as u8
+            + self.get(x - 1, y - 1) as u8
+            + self.get(x, y - 1) as u8
+            + self.get(x + 1, y - 1) as u8
     }
 
     pub fn step(&mut self) {
@@ -78,6 +78,10 @@ impl Grid {
             println!();
         }
     }
+
+    pub fn get_cells(&self) -> &Vec<bool> {
+        return &self.cells;
+    }
 }
 
 pub struct Game {
@@ -85,11 +89,11 @@ pub struct Game {
     tps: f32,
     tick_counted: u32, // Counted tick this second.
     now: Instant,
-    grid: Grid
+    size: usize,
+    grid: Grid,
 }
 
 impl Game {
-
     #[allow(dead_code)]
     pub fn new(grid_size: usize) -> Game {
         return Game {
@@ -97,8 +101,12 @@ impl Game {
             tps: 0.0,
             tick_counted: 0,
             now: Instant::now(),
-            grid: Grid{cells: vec![false; grid_size * grid_size], size: grid_size}
-        }
+            size: grid_size,
+            grid: Grid {
+                cells: vec![false; grid_size * grid_size],
+                size: grid_size,
+            },
+        };
     }
 
     pub fn new_from_noise(grid_size: usize, seed: u64) -> Game {
@@ -107,29 +115,29 @@ impl Game {
             tps: 0.0,
             tick_counted: 0,
             now: Instant::now(),
-            grid: Grid::new_from_noise(grid_size, seed)
-        }
+            size: grid_size,
+            grid: Grid::new_from_noise(grid_size, seed),
+        };
     }
 
     pub fn step(&mut self, repeat: u64, print_output: bool) {
         for i in 1..repeat {
-
             if self.now.elapsed().as_millis() > TPS_REFRESH_RATE {
                 for i in (1..TPS_HISTORIC).rev() {
-                    self.last_tps[i] = self.last_tps[i-1]
+                    self.last_tps[i] = self.last_tps[i - 1]
                 }
                 let elapsed_secs = self.now.elapsed().as_secs_f32();
                 self.last_tps[0] = self.tick_counted as f32 / elapsed_secs;
 
                 self.tps = (self.last_tps.iter().sum::<f32>()) / TPS_HISTORIC as f32;
-                
+
                 self.now = Instant::now();
                 self.tick_counted = 0;
             }
 
-            println!("Iteration n°{}/{}", i+1, repeat);
+            println!("Iteration n°{}/{}", i + 1, repeat);
             println!("{:.2} tps", self.tps);
-            
+
             if print_output {
                 self.grid.print_grid();
             }
@@ -137,5 +145,14 @@ impl Game {
 
             self.tick_counted += 1;
         }
+    }
+
+    /// Getter to expose cells values from the grid without set Grid to public.
+    pub fn get_cells(&self) -> &Vec<bool> {
+        return &self.grid.cells;
+    }
+
+    pub fn get_size(&self) -> usize {
+        return self.size;
     }
 }
