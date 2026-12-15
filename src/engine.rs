@@ -1,6 +1,7 @@
 use crate::{TPS_HISTORIC, TPS_REFRESH_RATE};
 use rand::prelude::*;
 use rand::rngs::StdRng;
+use serde::{Deserialize, Serialize};
 use std::time::Instant;
 
 struct Grid {
@@ -84,10 +85,12 @@ impl Grid {
     }
 }
 
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Game {
     last_tps: [f32; TPS_HISTORIC],
     tps: f32,
     tick_counted: u32, // Counted tick this second.
+    total_tick: u64,   // Total tick counted since simulation start.
     now: Instant,
     size: usize,
     grid: Grid,
@@ -100,6 +103,7 @@ impl Game {
             last_tps: [100.0; TPS_HISTORIC],
             tps: 0.0,
             tick_counted: 0,
+            total_tick: 0,
             now: Instant::now(),
             size: grid_size,
             grid: Grid {
@@ -114,6 +118,7 @@ impl Game {
             last_tps: [100.0; TPS_HISTORIC],
             tps: 0.0,
             tick_counted: 0,
+            total_tick: 0,
             now: Instant::now(),
             size: grid_size,
             grid: Grid::new_from_noise(grid_size, seed),
@@ -144,6 +149,7 @@ impl Game {
             self.grid.step();
 
             self.tick_counted += 1;
+            self.total_tick += 1
         }
     }
 
@@ -154,5 +160,9 @@ impl Game {
 
     pub fn get_size(&self) -> usize {
         return self.size;
+    }
+
+    pub fn get_total_tick(&self) -> u64 {
+        return self.total_tick;
     }
 }
